@@ -67,11 +67,11 @@ canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:9px}
 <section class="panel">
 <h2>새 검사 설정</h2>
 <form id="configForm">
-<label>검사 이름<input id="title" maxlength="80" required value="한국어 문장 읽기 18문장 O/X 검사"></label>
+<label>검사 이름<input id="title" maxlength="80" required value="한국어 읽기 검사 30문항 (관형절·간접 인용절·메움 문장)"></label>
 <label>연습 문장<input id="practice" maxlength="110" required value="오늘 아침에 친구가 학교 앞에서 우산을 빌려줬어요."></label>
 <div class="fields"><label>본검사 문장 수<select id="count"></select></label><label>글자 크기<select id="font"></select></label></div>
 <label><input id="collectName" type="checkbox"> 참가자 이름도 입력받기</label>
-<p class="small">문장을 앞부분, 가운데, 뒤로 나눠 입력하세요. 학생에게는 한 줄로 표시되며, 가로 위치는 문장 전체의 너비를 기준으로 분석합니다.</p>
+<p class="small">기본 30문항은 관형절 포함문, 간접 인용절 포함문, 메움 문장을 10개씩 담고 순서를 무작위로 제시합니다. 문장은 앞부분, 가운데, 뒤로 나눠 입력하세요. 학생에게는 한 줄로 표시되며, 가로 위치는 문장 전체의 너비를 기준으로 분석합니다.</p>
 <div id="items"></div>
 <button class="primary" type="submit">검사 만들기</button>
 </form>
@@ -196,173 +196,311 @@ function startTeacher() {
   admin = entered;
   openSetup();
  };
- for (let i=1;i<=18;i++) el('count').append(new Option(i+'개',String(i)));
+ for (let i=1;i<=30;i++) el('count').append(new Option(i+'개',String(i)));
  for (const size of [24,28,32,36,40,44,48,52,56,60,64]) el('font').append(new Option(size+' px',String(size)));
- el('count').value='18';el('font').value='44';
+ el('count').value='30';el('font').value='44';
  const items = [
-  {
-    "a": "민수가 어제 도서관에서 빌린",
-    "middle": "새 한국어 책은 그림이 많아서",
-    "b": "처음 읽는 사람도 쉽게 이해해요.",
-    "question": "민수가 빌린 책은 읽기 어렵습니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "지영이가 아침에 시장에서 산",
-    "middle": "빨간 사과는 맛이 아주 좋아서",
-    "b": "동생이 혼자서 두 개를 다 먹었어요.",
-    "question": "동생은 사과를 한 개만 먹었습니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "선생님이 수업 시간에 적어 준",
-    "middle": "중요한 단어는 집에 가서 다시",
-    "b": "공책에 정리하면 시험에 도움이 돼요.",
-    "question": "선생님이 적어 준 단어를 집에 가서 다시 보면 좋습니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "흐린 날에 친구와 함께 마신",
-    "middle": "따뜻한 커피는 기분이 좋아져서",
-    "b": "오후에 공부할 힘도 많이 생겼어요.",
-    "question": "따뜻한 커피를 마신 뒤 오후에 기운이 없어졌습니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "주말에 가족과 같이 걸었던",
-    "middle": "공원 길은 나무가 많고 조용해서",
-    "b": "매일 산책하기에 정말 좋은 곳이에요.",
-    "question": "주말에 갔던 공원 길은 차 소리가 시끄럽습니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "동생이 생일 선물로 사 준",
-    "middle": "작은 가방은 가볍고 튼튼해서",
-    "b": "학교에 갈 때마다 편하게 들고 다녀요.",
-    "question": "이 가방은 학교에 갈 때 쓰기 불편합니까?",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "수진이는 오늘 저녁에 친구와",
-    "middle": "같이 영화를 보자고 했다고",
-    "b": "민수에게 문자 메시지로 알려 주었어요.",
-    "question": "수진이는 민수에게 영화 이야기를 문자 메시지로 알려 주었어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "선생님은 내일 한국어 시험이",
-    "middle": "오전 아홉 시에 시작한다고",
-    "b": "교실에 있던 학생들에게 미리 말씀하셨어요.",
-    "question": "내일 한국어 시험은 오후에 시작해요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "유나는 어제 밤에 비가",
-    "middle": "많이 와서 우산을 꼭",
-    "b": "가지고 나가야 한다고 동생에게 말했어요.",
-    "question": "유나는 동생에게 우산 없이 나가도 된다고 했어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "지훈이는 한국 음식이 처음에는",
-    "middle": "조금 맵지만 금방 익숙해진다고",
-    "b": "기숙사 친구들에게 웃으면서 이야기했어요.",
-    "question": "지훈이는 한국 음식이 금방 익숙해진다고 생각해요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "어머니는 주말에 가족 여행을",
-    "middle": "가려면 숙소를 일찍 예약해야 한다고",
-    "b": "아침 식사 시간에 말씀하셨어요.",
-    "question": "어머니는 주말 가족 여행을 위해 숙소를 일찍 예약해야 한다고 하셨어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "도서관 직원은 책을 한",
-    "middle": "주일 더 읽고 싶으면",
-    "b": "대출 기간을 연장할 수 있다고 설명했어요.",
-    "question": "책을 더 읽고 싶어도 대출 기간을 늘릴 수 없어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "민수는 아침에 일찍 일어나서",
-    "middle": "세수를 하고 따뜻한 우유를",
-    "b": "마신 뒤에 학교에 갔어요.",
-    "question": "민수는 학교에 가기 전에 우유를 마셨어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "유나는 토요일 오후에 지하철을",
-    "middle": "타고 시내에 있는 큰",
-    "b": "서점에 가서 노트를 샀어요.",
-    "question": "유나는 토요일 오후에 버스를 타고 서점에 갔어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "지훈이는 저녁 식사를 마치고",
-    "middle": "방을 깨끗하게 치운 다음",
-    "b": "창문을 닫고 일기를 썼어요.",
-    "question": "지훈이는 방을 치우기 전에 먼저 일기를 썼어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  },
-  {
-    "a": "수진이는 점심시간에 식당에서 친구와",
-    "middle": "김밥과 떡볶이를 같이 먹고",
-    "b": "교실로 돌아와서 쉬었어요.",
-    "question": "수진이는 점심시간에 친구와 함께 분식을 먹었어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "어머니는 저녁에 시장에서 생선과",
-    "middle": "두부를 사 가지고 집으로",
-    "b": "돌아와서 반찬을 만드셨어요.",
-    "question": "어머니는 시장에서 사 온 재료로 반찬을 만드셨어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "1"
-  },
-  {
-    "a": "동생은 밤 열 시에",
-    "middle": "양치를 하고 불을 끈",
-    "b": "뒤에 침대에 누워서 잤어요.",
-    "question": "동생은 불을 끄지 않고 침대에 누워서 잤어요.",
-    "option1": "O",
-    "option2": "X",
-    "correct": "2"
-  }
-];
+   {
+     "condition": "관형절 포함문",
+     "a": "어제 저녁에 선생님이",
+     "middle": "친구에게 준 음식을",
+     "b": "냉장고에 넣었어요.",
+     "question": "음식을 준 사람은 친구예요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "아침마다 집 근처 공원에서",
+     "middle": "운동하는 동생이",
+     "b": "도서관에 갔어요.",
+     "question": "도서관에 간 동생은 아침마다 공원에서 운동해요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "지난주에 친구가 보낸",
+     "middle": "편지를 오늘 동생이",
+     "b": "읽었어요.",
+     "question": "편지를 읽은 사람은 동생이에요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "한국어 수업 시간에 선생님이",
+     "middle": "칠판에 쓴 단어를",
+     "b": "공책에 적었어요.",
+     "question": "공책에 적은 단어는 친구가 칠판에 쓴 것이에요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "주말에 부모님과 함께 갈",
+     "middle": "식당을 오늘 오전에",
+     "b": "정했어요.",
+     "question": "주말에 갈 식당을 아직 정하지 못했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "어제 밤늦게까지 공부한",
+     "middle": "학생이 아침 일찍",
+     "b": "학교에 갔어요.",
+     "question": "아침 일찍 학교에 간 학생은 어제 밤늦게까지 공부했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "지난 달에 백화점에서",
+     "middle": "싸게 산 옷을 오늘",
+     "b": "동생에게 줬어요.",
+     "question": "동생에게 준 옷은 시장에서 샀어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "매일 아침마다 버스를",
+     "middle": "타고 출근하는 사람이",
+     "b": "오늘은 동생 차로 회사에 갔어요.",
+     "question": "그 사람은 오늘 회사에 갈 때 버스를 탔어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "내일 생일 파티에",
+     "middle": "가져갈 과일을 지금",
+     "b": "시장에서 샀어요.",
+     "question": "시장에서 산 과일은 내일 생일 파티에 가져갈 거예요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "관형절 포함문",
+     "a": "오늘 저녁에 친구와",
+     "middle": "볼 영화표를 어제",
+     "b": "미리 샀어요.",
+     "question": "영화표는 오늘 저녁에 샀어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "어제 저녁에 선생님이",
+     "middle": "내일 수업에 늦지 말라고",
+     "b": "친구에게 말했어요.",
+     "question": "선생님은 어제 저녁에 친구에게 말했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "동생이 아침에 나에게",
+     "middle": "오늘 저녁에 공원에서",
+     "b": "같이 산책하자고 했어요.",
+     "question": "아침에 공원에서 같이 산책하자고 말한 사람은 동생이에요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "친구가 오늘 도서관에서",
+     "middle": "나에게 그 책이",
+     "b": "정말 재미있다고 했어요.",
+     "question": "오늘 도서관에서 그 책이 재미있다고 말한 사람은 나예요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "오늘 한국어 수업 시간에",
+     "middle": "선생님이 내일 시험을",
+     "b": "본다고 학생들에게 말했어요.",
+     "question": "시험은 오늘 봐요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "동생이 오늘 오전에",
+     "middle": "주말에 부모님과 함께",
+     "b": "식당에 가냐고 물었어요.",
+     "question": "동생은 오전에 식당에 가는지 궁금해요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "학생이 오늘 아침에",
+     "middle": "선생님께 어제 숙제를",
+     "b": "다 했다고 말했어요.",
+     "question": "학생은 오늘 아침에 숙제를 다 했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "동생이 저녁 식사 시간에",
+     "middle": "나에게 바지가",
+     "b": "너무 작다고 했어요.",
+     "question": "나의 바지는 너무 커요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "친구가 오늘 아침에",
+     "middle": "회사에 버스를 타고",
+     "b": "늦게 갔다고 했어요.",
+     "question": "오늘 친구는 회사에 늦게 갔어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "친구가 오늘 저녁에",
+     "middle": "내일 생일 파티에",
+     "b": "조금 늦겠다고 연락했어요.",
+     "question": "나는 내일 친구 생일 파티에 늦을 것 같아요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "간접 인용절 포함문",
+     "a": "동생이 집에서 나에게",
+     "middle": "오늘 저녁에 같이",
+     "b": "영화를 보자고 말했어요.",
+     "question": "동생이 나에게 영화를 보자고 말했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "어제 오후에 친구가",
+     "middle": "도서관에서 책을 읽고",
+     "b": "집으로 돌아왔어요.",
+     "question": "친구는 어제 도서관에서 책을 읽었어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "오늘 아침에 동생이",
+     "middle": "학교에 가기 전에",
+     "b": "우유를 한 잔 마셨어요.",
+     "question": "동생은 오늘 아침에 커피를 마셨어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "주말에 가족이 함께",
+     "middle": "서울에 가서 맛있는",
+     "b": "불고기를 먹었어요.",
+     "question": "가족은 주말에 서울에서 불고기를 먹었어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "지난주 토요일에 나는",
+     "middle": "은행에 가서 돈을",
+     "b": "조금 찾았어요.",
+     "question": "나는 지난주 토요일에 은행에 갔어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "매일 저녁에 어머니는",
+     "middle": "부엌에서 저녁 식사를",
+     "b": "직접 만드세요.",
+     "question": "어머니는 매일 저녁에 식당에서 밥을 드세요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "오늘 점심시간에 나는",
+     "middle": "친구와 함께 학교",
+     "b": "식당에서 밥을 먹었어요.",
+     "question": "나는 오늘 점심시간에 혼자 밥을 먹었어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "어제 저녁에 날씨가",
+     "middle": "추워서 나는 두꺼운",
+     "b": "외투를 입었어요.",
+     "question": "어제 날씨가 추웠어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "방학 동안에 동생은",
+     "middle": "매일 아침 일찍 일어나서",
+     "b": "한국어를 공부했어요.",
+     "question": "동생은 방학 동안에 한국어를 공부했어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "주말 오후에 동생은",
+     "middle": "방에서 음악을 들으면서",
+     "b": "그림을 그렸어요.",
+     "question": "동생은 주말 오후에 방에서 그림을 그렸어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "1"
+   },
+   {
+     "condition": "메움 문장",
+     "a": "오늘 오후에 나는",
+     "middle": "문구점에 가서 공책과",
+     "b": "연필을 샀어요.",
+     "question": "나는 오늘 오후에 서점에 갔어요.",
+     "option1": "O",
+     "option2": "X",
+     "correct": "2"
+   }
+ ];
  const readItems = () => [...el('items').children].map(box=>Object.fromEntries([...box.querySelectorAll('input, select')].map(input=>[input.name,input.value.trim()])));
  function drawItems() {
   const current=readItems();
@@ -370,20 +508,20 @@ function startTeacher() {
   const children=[];
   for (let i=0;i<Number(el('count').value);i++) {
    const item=items[i]||{};
-   const box=node('fieldset');box.className='item';box.append(node('legend','문장 '+(i+1)));
+   const box=node('fieldset');box.className='item';box.append(node('legend','문장 '+(i+1)+(item.condition?' · '+item.condition:'')));\n   const group=node('input');group.type='hidden';group.name='condition';group.value=item.condition||'';box.append(group);
    const parts=node('div');parts.className='parts';
    for (const [key,label] of [['a','앞 구간 A'],['middle','가운데'],['b','뒤 구간 B']]) {
     const input=node('input');input.name=key;input.maxLength=90;input.required=key!=='middle';input.value=item[key]||'';
     const field=node('label',label);field.append(input);parts.append(field);
    }
    const question=node('fieldset');question.className='questionFields';
-   question.append(node('legend','객관식 이해 문항 (필수)'));
-   for(const [key,label,limit] of [['question','질문',180],['option1','보기 1',100],['option2','보기 2',100]]){
+   question.append(node('legend','O/X 이해 문항 (필수)'));
+   for(const [key,label,limit] of [['question','확인 문장',180],['option1','O 보기',100],['option2','X 보기',100]]){
     const input=node('input');input.name=key;input.maxLength=limit;input.value=item[key]||'';
     const field=node('label',label);field.append(input);question.append(field);
    }
    const correct=node('select');correct.name='correct';
-   correct.append(new Option('선택하세요',''),new Option('보기 1','1'),new Option('보기 2','2'));
+   correct.append(new Option('선택하세요',''),new Option('O','1'),new Option('X','2'));
    correct.value=item.correct||'';
    const answer=node('label','정답');answer.append(correct);question.append(answer);
    box.append(parts,question);children.push(box);
@@ -567,10 +705,10 @@ async function loadReport(id,key) {
    const assessed=trials.map(estimateReturns).filter(result=>result!==null);
    const withReturns=assessed.filter(events=>events.length>0).length;
    const mean=trials.length?trials.reduce((total,trial)=>total+trial.ms,0)/trials.length:null;
-   return [i+1,full(item),trials.length,trends.length,...ratios.map(pct),ms(mean),assessed.length,withReturns,pct(assessed.length?withReturns/assessed.length:null)];
+   return [i+1,item.condition||'',full(item),trials.length,trends.length,...ratios.map(pct),ms(mean),assessed.length,withReturns,pct(assessed.length?withReturns/assessed.length:null)];
   });
-  table('aggregate',['문장','내용','제출','비율 분석 가능','평균 왼쪽','평균 중앙','평균 오른쪽','평균 읽기(ms)','되돌아보기 판정 가능','1회 이상','1회 이상 비율'],aggregate);
-  const labels=['참가자 번호',...(config.collectName?['이름']:[]),'상태','문장','제시 순서','읽기(ms)','왼쪽 비율','중앙 비율','오른쪽 비율','가장 많이 관측된 구간','가로 표본 수','문장 범위','추적률','보정 오차(px)','추정 되돌아보기 횟수','이해 질문','학생 답변','이해 문항 결과'];
+  table('aggregate',['문장','문장 유형','내용','제출','비율 분석 가능','평균 왼쪽','평균 중앙','평균 오른쪽','평균 읽기(ms)','되돌아보기 판정 가능','1회 이상','1회 이상 비율'],aggregate);
+  const labels=['참가자 번호',...(config.collectName?['이름']:[]),'상태','문장','문장 유형','제시 순서','읽기(ms)','왼쪽 비율','중앙 비율','오른쪽 비율','가장 많이 관측된 구간','가로 표본 수','문장 범위','추적률','보정 오차(px)','추정 되돌아보기 횟수','이해 질문','학생 답변','이해 문항 결과'];
   const rows=[], traces=[];
   for(const s of sessions){
    s.trials.forEach((trial,i)=>{
@@ -581,7 +719,7 @@ async function loadReport(id,key) {
     const item=config.items[itemIndex];
     const answer=trial.answer==='1'||trial.answer==='2'?item['option'+trial.answer]:null;
     const score=item.question?(answer?(trial.answer===item.correct?'정답':'오답'):'미응답'):'';
-    rows.push([s.participant,...(config.collectName?[s.name]:[]),s.state==='completed'?'완료':'중단',itemIndex+1,i+1,trial.ms,...trend.ratios.map(v=>v===null?null:Number(v.toFixed(4))),trend.label,trend.total,trend.estimated?'기존 자료 · 근사':'실측 배치',Number(trial.summary.coverage.toFixed(4)),s.error,returns===null?'판정 불가':returns.length,item.question||'',answer,score]);
+    rows.push([s.participant,...(config.collectName?[s.name]:[]),s.state==='completed'?'완료':'중단',itemIndex+1,item.condition||'',i+1,trial.ms,...trend.ratios.map(v=>v===null?null:Number(v.toFixed(4))),trend.label,trend.total,trend.estimated?'기존 자료 · 근사':'실측 배치',Number(trial.summary.coverage.toFixed(4)),s.error,returns===null?'판정 불가':returns.length,item.question||'',answer,score]);
     traces.push({label:s.participant+' · 문장 '+(itemIndex+1)+' · 제시 '+(i+1)+'번째 · '+s.created_at.slice(0,19),trial,returns,item});
    });
   }

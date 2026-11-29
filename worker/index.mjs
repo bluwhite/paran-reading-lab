@@ -31,7 +31,7 @@ async function body(request) {
     const {done,value} = await reader.read();
     if (done) break;
     length += value.byteLength;
-    if (length > 400000) {
+    if (length > 800000) {
       await reader.cancel();
       throw new TypeError('결과 파일이 너무 큽니다.');
     }
@@ -43,10 +43,13 @@ async function body(request) {
 function validConfig(config) {
   return config && bounded(config.title,80) && bounded(config.practice,110) &&
     number(config.font,24,64) && typeof config.collectName === 'boolean' &&
-    Array.isArray(config.items) && number(config.items.length,1,18) &&
+    Array.isArray(config.items) && number(config.items.length,1,30) &&
     config.items.every(item => item && [item.a,item.middle,item.b].every((part,index) =>
       typeof part === 'string' && part.length <= 90 && (index === 1 || part.trim())) &&
-      item.a.length + item.middle.length + item.b.length <= 135);
+      item.a.length + item.middle.length + item.b.length <= 135 &&
+      (item.condition === undefined || ['관형절 포함문','간접 인용절 포함문','메움 문장'].includes(item.condition)) &&
+      (item.question === undefined || bounded(item.question,180) && bounded(item.option1,100) &&
+        bounded(item.option2,100) && item.option1 !== item.option2 && ['1','2'].includes(item.correct)));
 }
 
 function validSession(data,config) {
