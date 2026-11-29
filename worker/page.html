@@ -508,7 +508,8 @@ function startTeacher() {
   const children=[];
   for (let i=0;i<Number(el('count').value);i++) {
    const item=items[i]||{};
-   const box=node('fieldset');box.className='item';box.append(node('legend','문장 '+(i+1)+(item.condition?' · '+item.condition:'')));\n   const group=node('input');group.type='hidden';group.name='condition';group.value=item.condition||'';box.append(group);
+   const box=node('fieldset');box.className='item';box.append(node('legend','문장 '+(i+1)+(item.condition?' · '+item.condition:'')));
+   const group=node('input');group.type='hidden';group.name='condition';group.value=item.condition||'';box.append(group);
    const parts=node('div');parts.className='parts';
    for (const [key,label] of [['a','앞 구간 A'],['middle','가운데'],['b','뒤 구간 B']]) {
     const input=node('input');input.name=key;input.maxLength=90;input.required=key!=='middle';input.value=item[key]||'';
