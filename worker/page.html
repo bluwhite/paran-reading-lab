@@ -799,6 +799,21 @@ function drawTrace(trace) {
 async function startStudent() {
  const vietnamese=params.get('lang')==='vi';
  const tr=(ko,vi)=>vietnamese?vi:ko;
+ const phoneDevice=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=700;
+ const portraitScreen=()=>matchMedia('(orientation:portrait)').matches;
+ const requestPhoneLandscape=async()=>{
+  if(!phoneDevice||!portraitScreen())return true;
+  const requests=[];
+  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)requests.push(document.documentElement.requestFullscreen())}catch{}
+  try{if(screen.orientation?.lock)requests.push(screen.orientation.lock('landscape'))}catch{}
+  await Promise.allSettled(requests);
+  await new Promise(resolve=>setTimeout(resolve,250));
+  if(!portraitScreen())return true;
+  try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch{}
+  try{screen.orientation?.unlock?.()}catch{}
+  studentStatus(tr('이 기기나 브라우저에서는 자동 가로 전환을 할 수 없습니다. 휴대폰을 가로로 돌린 뒤 웹캠 시작 버튼을 다시 눌러 주세요.','Trình duyệt hoặc thiết bị này không thể tự xoay ngang. Hãy xoay điện thoại sang ngang rồi chạm lại nút bật webcam.'));
+  return false;
+ };
  if(vietnamese){
   document.documentElement.lang='vi';
   document.title='Phòng thí nghiệm đọc Paran';
@@ -904,6 +919,7 @@ async function startStudent() {
   event.preventDefault();
   const code=el('code').value.trim(),name=config.collectName?el('name').value.trim():'';
   if(!preview && (!code || (config.collectName && !name))){studentStatus(tr("참가자 번호와 필수 정보를 입력해 주세요.","Hãy nhập mã người tham gia và các thông tin bắt buộc."));return}
+  if(phoneDevice&&portraitScreen()&&!await requestPhoneLandscape())return;
   el('begin').disabled=true;
   studentStatus(tr("시선 추적 모듈을 여는 중입니다. 브라우저에서 카메라 사용을 허용해 주세요.","Đang khởi động công cụ theo dõi ánh mắt. Hãy cho phép trình duyệt sử dụng camera."));
   try {
@@ -927,6 +943,8 @@ async function startStudent() {
     ? tr("카메라 접근이 거부됐습니다. 주소창의 사이트 권한에서 카메라를 허용한 뒤 다시 시작해 주세요.","Trình duyệt chưa được phép dùng camera. Hãy cấp quyền camera trong cài đặt trang web rồi thử lại.")
     : tr('시선 추적을 시작할 수 없습니다. '+error.message,'Không thể bắt đầu theo dõi ánh mắt. Hãy kiểm tra webcam và thử lại.'));
    el('begin').disabled=false;
+   try{screen.orientation?.unlock?.()}catch{}
+   try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch{}
   }
  };
  async function calibrate() {
@@ -1068,6 +1086,8 @@ async function startStudent() {
   if(!window.confirm(preview?tr("학생 검사 점검을 중단할까요?","Bạn có muốn dừng chế độ xem thử không?"):tr("검사를 중단할까요? 이미 읽은 문장만 저장합니다.","Bạn có muốn dừng bài kiểm tra không? Hệ thống chỉ lưu các câu đã đọc xong.")))return;
   if(session.trials.length){submit('partial');return}
   ++generation;clearStage();stopTracking();state='done';
+  try{screen.orientation?.unlock?.()}catch{}
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch{}
   show('stage',false);show('end',false);
   studentStatus(tr("검사를 중단했습니다. 제출한 문장은 없습니다.","Đã dừng bài kiểm tra. Chưa có kết quả nào được gửi."));
  };
@@ -1082,6 +1102,8 @@ async function startStudent() {
  window.addEventListener('scroll',checkGeometry);
  async function submit(submissionState) {
   ++generation;state='sending';clearStage();stopTracking();
+  try{screen.orientation?.unlock?.()}catch{}
+  try{if(document.fullscreenElement&&document.exitFullscreen)await document.exitFullscreen()}catch{}
   show('stage',false);show('end',false);show('resend',false);
   if(preview){
    state='done';
