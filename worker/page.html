@@ -116,7 +116,7 @@ body.student-testing #studentTop .row button,body.student-testing #answers butto
 </section>
 <section id="report" class="panel" hidden>
 <h2 id="reportTitle"></h2><p id="reportMeta"></p>
-<div class="row noPrint"><button id="refresh">새로고침</button><button id="print">보고서 인쇄 / PDF</button><button id="csv">CSV 다운로드</button></div>
+<div class="row noPrint"><button id="refresh">새로고침</button><button id="print">보고서 인쇄 / PDF</button><button id="csv">문장별 요약 CSV</button><button id="rawCsv" disabled>원시 시선 로그 CSV</button></div>
 <h3 style="margin-top:24px">문장별 요약</h3><div id="aggregate" class="tableWrap"></div>
 <h3 style="margin-top:24px">참가자별 기록</h3><p class="small">문장이 나타난 뒤 스페이스바를 누를 때까지 수집한 x좌표를 왼쪽·중앙·오른쪽으로 나눕니다. 비율은 화면 안에서 수집된 표본 수를 기준으로 하며, 개별 단어의 응시를 뜻하지 않습니다. 추정 되돌아보기는 시간순 좌표에서 안정적으로 관측된 위치가 문장 너비의 약 3분의 1 이상 왼쪽으로 이동한 경우입니다. 유효 추적 구간이 읽기 시간의 55% 미만이거나 안정 위치 표본이 부족하면 판정 불가로 표시합니다.</p><div id="detail" class="tableWrap"></div>
 </section>
@@ -641,10 +641,10 @@ function csvCell(raw) {
  if (/^\s*[=+\-@]/.test(value) && typeof raw!=='number') value="'"+value;
  return '"'+value.replaceAll('"','""')+'"';
 }
-function downloadCsv(name,labels,rows) {
+function downloadCsv(name,labels,rows,suffix='문장별') {
  const content='\ufeff'+[labels,...rows].map(r=>r.map(csvCell).join(',')).join('\r\n');
  const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'}));
- const a=node('a');a.href=url;a.download=filename(name)+'_문장별.csv';a.click();
+ const a=node('a');a.href=url;a.download=filename(name)+'_'+suffix+'.csv';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function sentenceLimits(trial) {
@@ -738,7 +738,8 @@ async function loadReport(id,key) {
   });
   table('aggregate',['문장','문장 유형','내용','제출','비율 분석 가능','평균 왼쪽','평균 중앙','평균 오른쪽','평균 읽기(ms)','되돌아보기 판정 가능','1회 이상','1회 이상 비율'],aggregate);
   const labels=['참가자 번호',...(config.collectName?['이름']:[]),'상태','문장','문장 유형','제시 순서','읽기(ms)','왼쪽 비율','중앙 비율','오른쪽 비율','가장 많이 관측된 구간','가로 표본 수','문장 범위','추적률','보정 오차(px)','추정 되돌아보기 횟수','이해 질문','학생 답변','이해 문항 결과'];
-  const rows=[], traces=[];
+  const rows=[], traces=[], rawRows=[];
+  const rawLabels=['검사명','참가자 번호','제출 ID','제출일시','검사 상태','문장 번호(원래 순서)','제시 순서','문장 유형','문장 내용','읽기 시간(ms)','표본 번호','경과 시간(ms)','시선 x(화면 비율)','시선 y(화면 비율)','문장 시작 x','문장 끝 x','A영역 왼쪽','A영역 위','A영역 오른쪽','A영역 아래','B영역 왼쪽','B영역 위','B영역 오른쪽','B영역 아래','보정 오차(px)','보정 지점 수','추적률','이해 질문','학생 답변','정오','현재 추정 회귀 수'];
   for(const s of sessions){
    s.trials.forEach((trial,i)=>{
     const trend=horizontalTrend(trial);
@@ -749,6 +750,19 @@ async function loadReport(id,key) {
     const answer=trial.answer==='1'||trial.answer==='2'?item['option'+trial.answer]:null;
     const score=item.question?(answer?(trial.answer===item.correct?'정답':'오답'):'미응답'):'';
     rows.push([s.participant,...(config.collectName?[s.name]:[]),s.state==='completed'?'완료':'중단',itemIndex+1,item.condition||'',i+1,trial.ms,...trend.ratios.map(v=>v===null?null:Number(v.toFixed(4))),trend.label,trend.total,trend.estimated?'기존 자료 · 근사':'실측 배치',Number(trial.summary.coverage.toFixed(4)),s.error,returns===null?'판정 불가':returns.length,item.question||'',answer,score]);
+    const sentenceX=sentenceLimits(trial)||[null,null];
+    const a=Array.isArray(trial.a)?trial.a:[null,null,null,null];
+    const b=Array.isArray(trial.b)?trial.b:[null,null,null,null];
+    const itemAnswer=trial.answer==='1'||trial.answer==='2'?item['option'+trial.answer]:'';
+    const itemScore=item.question?(itemAnswer?(trial.answer===item.correct?'정답':'오답'):'미응답'):'';
+    const sampleRows=Array.isArray(trial.samples)?trial.samples:[];
+    const appendRaw=(sample,sampleNo)=>rawRows.push([
+     config.title,s.participant,s.id,s.created_at,s.state==='completed'?'완료':'중단',itemIndex+1,i+1,item.condition||'',full(item),trial.ms,sampleNo,
+     sample?.[0]??null,sample?.[1]??null,sample?.[2]??null,sentenceX[0],sentenceX[1],...a,...b,s.error,s.checkPoints,
+     trial.summary?.coverage??null,item.question||'',itemAnswer,itemScore,returns===null?'판정 불가':returns.length
+    ]);
+    if(sampleRows.length)sampleRows.forEach((sample,sampleNo)=>appendRaw(sample,sampleNo+1));
+    else appendRaw(null,'');
     traces.push({label:s.participant+' · 문장 '+(itemIndex+1)+' · 제시 '+(i+1)+'번째 · '+s.created_at.slice(0,19),trial,returns,item});
    });
   }
@@ -756,6 +770,8 @@ async function loadReport(id,key) {
   table('detail',labels,rows.map(row=>row.map((value,index)=>percentages.has(labels[index])?pct(value):value??'—')));
   el('csv').disabled=!rows.length;
   el('csv').onclick=()=>downloadCsv(config.title,[...labels,'문장 내용'],rows.map(row=>[...row,full(config.items[row[labels.indexOf('문장')]-1])]));
+  el('rawCsv').disabled=!rawRows.length;
+  el('rawCsv').onclick=()=>downloadCsv(config.title,rawLabels,rawRows,'원시시선로그');
   const select=el('plotSelect');select.replaceChildren(...traces.map((trace,index)=>new Option(trace.label,String(index))));
   show('plotPanel',traces.length>0);
   select.onchange=()=>drawTrace(traces[Number(select.value)]);
